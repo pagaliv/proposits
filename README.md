@@ -1,9 +1,10 @@
 # Propòsits
 
 Aplicación Flutter **iPhone-first** (también web/PWA) para definir y seguir
-tus propósitos anuales. Gratis, sin cuenta, sin nube y sin anuncios: todos los
-datos viven en tu dispositivo. Interfaz en **castellano y catalán** según el
-idioma del sistema, con tema claro y oscuro.
+tus propósitos anuales. Gratis y sin anuncios. En iPhone los datos viven en tu
+dispositivo, sin cuenta ni nube; en la **versión web** se inicia sesión con una
+cuenta para ver los mismos propósitos desde cualquier dispositivo. Interfaz en
+**castellano y catalán** según el idioma del sistema, con tema claro y oscuro.
 
 > «Tu año, a tu ritmo.»
 
@@ -13,7 +14,7 @@ idioma del sistema, con tema claro y oscuro.
 | --- | --- | --- |
 | **M0** | Esqueleto: router, i18n es/ca, tema con tokens, Riverpod, drift | ✅ |
 | **M1** | Gestión de propósitos: listar, crear, editar y archivar | ✅ |
-| **Web** | Versión navegador (PWA) con persistencia local en OPFS | ✅ |
+| **Web** | Versión navegador (PWA) con cuenta y sincronización en Supabase | ✅ |
 | **M2** | Check-ins y progreso real | Próximo |
 
 El resto de módulos previstos (recordatorios, fotos, export/import local,
@@ -29,7 +30,11 @@ estadísticas) llegarán después de M2.
   motivación opcional.
 - **Detalle** con motivación, metadatos y espacio reservado para el progreso.
 - **Archivar** con confirmación; los archivados desaparecen de la lista activa.
-- **Persistencia local** en SQLite (drift): los datos sobreviven al reinicio.
+- **Persistencia local** en SQLite (drift) en iPhone: los datos sobreviven al
+  reinicio.
+- **Cuenta en la web**: registro e inicio de sesión con correo y contraseña;
+  los propósitos se guardan por usuario en Supabase y se ven desde cualquier
+  dispositivo.
 
 ## Stack
 
@@ -40,6 +45,8 @@ estadísticas) llegarán después de M2.
 | [go_router](https://pub.dev/packages/go_router) | Navegación declarativa y rutas con parámetros (`/goals/:id/edit`) |
 | [drift](https://drift.simonbinder.eu) + `drift_flutter` | SQLite tipado y reactivo, pensado para crecer con check-ins |
 | `flutter_localizations` + `intl` | Textos es/ca desde ARB y formato de fechas y números |
+| `http` | Llamadas REST a Supabase Auth y PostgREST en la versión web |
+| `shared_preferences` | Guardar la sesión de la cuenta en el navegador |
 | `uuid` | Identificadores de propósito |
 | `very_good_analysis` | Análisis estático estricto, sin avisos |
 
@@ -73,15 +80,31 @@ En este equipo Flutter no está en el `PATH`; antepón
 
 ### Versión web
 
-Mismo código Dart, sin condicionales de plataforma. En el navegador drift usa
-SQLite compilado a WebAssembly (`web/sqlite3.wasm` y `web/drift_worker.js`) y
-guarda los datos en **OPFS**; en escritorio la UI se centra en una columna de
-ancho máximo 560 px.
+Mismo código Dart; el repositorio de propósitos cambia solo en web
+(`kIsWeb`): en lugar de SQLite local usa la cuenta de Supabase
+(`SUPABASE_URL` y `SUPABASE_ANON_KEY` como `--dart-define`). Sin sesión, la
+app redirige a `/login`. En escritorio la UI se centra en una columna de ancho
+máximo 560 px.
 
 ```bash
-flutter run -d chrome             # desarrollo
-flutter build web --release       # genera build/web
+flutter run -d chrome \
+  --dart-define=SUPABASE_URL=<project-url> \
+  --dart-define=SUPABASE_ANON_KEY=<anon-key>
+flutter build web --release \
+  --dart-define=SUPABASE_URL=<project-url> \
+  --dart-define=SUPABASE_ANON_KEY=<anon-key>
 ```
+
+## Configurar Supabase
+
+1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
+2. En *SQL Editor*, pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql)
+   (tabla `goals`, RLS por usuario y permisos).
+3. En *Authentication → Providers → Email*, deja activado Email. Si desactivas
+   *Confirm email*, el registro entra directamente; si lo dejas activado, la
+   app pide confirmar el correo antes de iniciar sesión.
+4. Copia `Project URL` y la clave `anon public` (*Project Settings → API*) y
+   pásalos a Render como `SUPABASE_URL` y `SUPABASE_ANON_KEY`.
 
 ## Despliegue en Render
 
@@ -92,11 +115,11 @@ El repo incluye [`render.yaml`](render.yaml) (Blueprint de Render) y
 
 - **Tipo**: Static Site (`runtime: static`), publica `build/web`.
 - **Build**: el script descarga Flutter `3.50.4` (fijado con la variable
-  `FLUTTER_VERSION`), ejecuta `flutter pub get` y `flutter build web --release`.
+  `FLUTTER_VERSION`), ejecuta `flutter pub get` y `flutter build web --release`
+  pasando `SUPABASE_URL` y `SUPABASE_ANON_KEY` como `--dart-define`.
+- **Variables**: `FLUTTER_VERSION`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`.
 - **Cabeceras COOP/COEP**: `Cross-Origin-Opener-Policy: same-origin` y
-  `Cross-Origin-Embedder-Policy: require-corp`. Son necesarias para que drift
-  pueda usar OPFS (almacenamiento persistente); sin ellas el navegador no
-  aísla el origen.
+  `Cross-Origin-Embedder-Policy: require-corp` (se conservan para drift/OPFS).
 - **Rewrite** `/*` → `/index.html` por si en el futuro se usan rutas sin hash.
 - **Despliegue**: en Render, *New → Blueprint*, elige el repo
   `pagaliv/proposits` y aplica. Cada push a `main` reconstruye y publica.
@@ -112,9 +135,10 @@ dart format --output=none --set-exit-if-changed lib test
 ```
 
 - `flutter analyze` sin avisos y `dart format` limpio.
-- Tests unitarios de dominio (`Goal`, enums) y del repositorio drift
-  (`watchActiveGoals`, `watchGoal`, alta, edición y archivado) en
-  `test/features/goals/`. En M1 no hay tests de UI en el repo.
+- Tests unitarios de dominio (`Goal`, enums), del repositorio drift
+  (`watchActiveGoals`, `watchGoal`, alta, edición y archivado), del
+  repositorio Supabase (mapeo, auth headers, reintento con refresh) y de la
+  API de autenticación. En M1 no hay tests de UI en el repo.
 - Al cambiar providers, tablas o ARB: `dart run build_runner build` y
   `flutter gen-l10n`.
 
@@ -127,12 +151,17 @@ lib/
     constants/      rutas
     extensions/     acceso a l10n, tema y colores desde BuildContext
     theme/          tokens de diseño: colores, espaciados, radios, tipografía
+  features/auth/
+    data/           API de Supabase Auth y almacén de sesión
+    domain/         AuthSession y AuthController (Riverpod)
+    presentation/   pantalla de inicio de sesión y registro
   features/goals/
-    data/           tablas drift, DAO, base de datos, repositorio
+    data/           tablas drift, DAO, base de datos, repositorios drift y Supabase
     domain/         Goal, enums, interfaz de repositorio, providers Riverpod
     presentation/   pantallas (lista, detalle, formulario) y widgets
   l10n/             ARB (app_es.arb, app_ca.arb) y código generado
 assets/fonts/       Manrope y Space Grotesk (licencias OFL incluidas)
+supabase/           schema.sql (tabla goals, RLS y permisos)
 web/                index.html, manifest, iconos PWA y assets de drift
 scripts/            build de Render
 test/               tests de dominio y de repositorio
@@ -154,8 +183,10 @@ Identidad propia y cálida, lejos del morado por defecto:
 
 ## Privacidad
 
-Sin login, sin telemetría y sin servidores: todo el estado se guarda en una
-base SQLite local del dispositivo.
+Sin telemetría y sin anuncios. En iPhone todo el estado se guarda en una base
+SQLite local del dispositivo, sin cuenta ni servidores. En la web, la cuenta
+(email y contraseña) y los propósitos se guardan en tu proyecto de Supabase,
+aislados por usuario con RLS; la sesión se conserva en el navegador.
 
 ## Convenciones
 

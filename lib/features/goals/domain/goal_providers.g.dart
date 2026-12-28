@@ -130,7 +130,7 @@ final class GoalRepositoryProvider
   }
 }
 
-String _$goalRepositoryHash() => r'94da2c5c18e4c766385b4fb4e771193758a73b40';
+String _$goalRepositoryHash() => r'497e82279aece42b6098ddf329f47f2e2080f1b1';
 
 @ProviderFor(activeGoals)
 final activeGoalsProvider = ActiveGoalsProvider._();

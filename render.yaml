@@ -10,6 +10,10 @@ services:
     envVars:
       - key: FLUTTER_VERSION
         value: 3.50.4
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
     routes:
       - type: rewrite
         source: /*

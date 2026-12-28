@@ -198,4 +198,98 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trackingMixed => 'Mixto';
+
+  @override
+  String get authSignInTitle => 'Entra en tus propósitos';
+
+  @override
+  String get authSignUpTitle => 'Crea tu cuenta';
+
+  @override
+  String get authSignInSubtitle =>
+      'Tus propósitos te esperan en cualquier dispositivo.';
+
+  @override
+  String get authSignUpSubtitle =>
+      'Con una cuenta, tus propósitos te siguen a todas partes.';
+
+  @override
+  String get authEmailLabel => 'Correo electrónico';
+
+  @override
+  String get authEmailHint => 'tu@ejemplo.com';
+
+  @override
+  String get authEmailRequired => 'Escribe tu correo';
+
+  @override
+  String get authEmailInvalid => 'Escribe un correo válido';
+
+  @override
+  String get authPasswordLabel => 'Contraseña';
+
+  @override
+  String get authPasswordHint => 'Mínimo 6 caracteres';
+
+  @override
+  String get authPasswordRequired => 'Escribe tu contraseña';
+
+  @override
+  String get authPasswordTooShort =>
+      'La contraseña necesita al menos 6 caracteres';
+
+  @override
+  String get authSignInAction => 'Iniciar sesión';
+
+  @override
+  String get authSignUpAction => 'Crear cuenta';
+
+  @override
+  String get authSwitchToSignUp => '¿No tienes cuenta? Crea una';
+
+  @override
+  String get authSwitchToSignIn => '¿Ya tienes cuenta? Inicia sesión';
+
+  @override
+  String get authShowPassword => 'Mostrar contraseña';
+
+  @override
+  String get authHidePassword => 'Ocultar contraseña';
+
+  @override
+  String get authConfirmEmailSent =>
+      'Te hemos enviado un correo para confirmar tu cuenta. Ábrelo y después inicia sesión.';
+
+  @override
+  String get authInvalidCredentials => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get authEmailNotConfirmed =>
+      'Confirma tu correo antes de iniciar sesión.';
+
+  @override
+  String get authEmailInUse => 'Ya existe una cuenta con ese correo.';
+
+  @override
+  String get authWeakPassword =>
+      'La contraseña es demasiado débil. Usa al menos 6 caracteres.';
+
+  @override
+  String get authRateLimited =>
+      'Demasiados intentos. Espera un momento y vuelve a probar.';
+
+  @override
+  String get authNetworkError =>
+      'No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get authNotConfigured =>
+      'El inicio de sesión no está configurado en esta versión.';
+
+  @override
+  String get authUnknownError =>
+      'No se pudo completar la operación. Inténtalo de nuevo.';
+
+  @override
+  String get authSignOut => 'Cerrar sesión';
 }

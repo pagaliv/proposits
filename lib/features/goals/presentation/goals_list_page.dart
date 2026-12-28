@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:proposits/core/constants/app_routes.dart';
 import 'package:proposits/core/extensions/build_context_x.dart';
 import 'package:proposits/core/theme/app_spacing.dart';
+import 'package:proposits/features/auth/domain/auth_controller.dart';
 import 'package:proposits/features/goals/domain/goal_providers.dart';
 import 'package:proposits/features/goals/presentation/widgets/archive_goal_action.dart';
 import 'package:proposits/features/goals/presentation/widgets/goal_card.dart';
@@ -30,7 +34,14 @@ class GoalsListPage extends ConsumerWidget {
                 AppSpacing.lg,
               ),
               sliver: SliverToBoxAdapter(
-                child: _HomeHeader(year: DateTime.now().year.toString()),
+                child: _HomeHeader(
+                  year: DateTime.now().year.toString(),
+                  onSignOut: kIsWeb
+                      ? () => unawaited(
+                          ref.read(authControllerProvider.notifier).signOut(),
+                        )
+                      : null,
+                ),
               ),
             ),
             goalsAsync.when(
@@ -90,9 +101,10 @@ class GoalsListPage extends ConsumerWidget {
 }
 
 class _HomeHeader extends StatelessWidget {
-  const new({required this.year});
+  const new({required this.year, this.onSignOut});
 
   final String year;
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +148,14 @@ class _HomeHeader extends StatelessWidget {
             ),
           ),
         ),
+        if (onSignOut != null) ...[
+          const SizedBox(width: AppSpacing.xxs),
+          IconButton(
+            onPressed: onSignOut,
+            icon: const Icon(Icons.logout_rounded),
+            tooltip: l10n.authSignOut,
+          ),
+        ],
       ],
     );
   }

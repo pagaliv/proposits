@@ -17,4 +17,6 @@ export PATH="$FLUTTER_DIR/bin:$PATH"
 flutter config --no-analytics >/dev/null
 flutter --version
 flutter pub get
-flutter build web --release --no-wasm-dry-run
+flutter build web --release --no-wasm-dry-run \
+  --dart-define="SUPABASE_URL=${SUPABASE_URL:-}" \
+  --dart-define="SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}"

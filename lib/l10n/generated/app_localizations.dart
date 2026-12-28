@@ -454,6 +454,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mixto'**
   String get trackingMixed;
+
+  /// No description provided for @authSignInTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra en tus propósitos'**
+  String get authSignInTitle;
+
+  /// No description provided for @authSignUpTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu cuenta'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authSignInSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus propósitos te esperan en cualquier dispositivo.'**
+  String get authSignInSubtitle;
+
+  /// No description provided for @authSignUpSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Con una cuenta, tus propósitos te siguen a todas partes.'**
+  String get authSignUpSubtitle;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get authEmailLabel;
+
+  /// No description provided for @authEmailHint.
+  ///
+  /// In es, this message translates to:
+  /// **'tu@ejemplo.com'**
+  String get authEmailHint;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo'**
+  String get authEmailRequired;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo válido'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPasswordHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo 6 caracteres'**
+  String get authPasswordHint;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu contraseña'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña necesita al menos 6 caracteres'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authSignInAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get authSignInAction;
+
+  /// No description provided for @authSignUpAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get authSignUpAction;
+
+  /// No description provided for @authSwitchToSignUp.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tienes cuenta? Crea una'**
+  String get authSwitchToSignUp;
+
+  /// No description provided for @authSwitchToSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ya tienes cuenta? Inicia sesión'**
+  String get authSwitchToSignIn;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get authHidePassword;
+
+  /// No description provided for @authConfirmEmailSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Te hemos enviado un correo para confirmar tu cuenta. Ábrelo y después inicia sesión.'**
+  String get authConfirmEmailSent;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo o contraseña incorrectos.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authEmailNotConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu correo antes de iniciar sesión.'**
+  String get authEmailNotConfirmed;
+
+  /// No description provided for @authEmailInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo.'**
+  String get authEmailInUse;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña es demasiado débil. Usa al menos 6 caracteres.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authRateLimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera un momento y vuelve a probar.'**
+  String get authRateLimited;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo.'**
+  String get authNetworkError;
+
+  /// No description provided for @authNotConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'El inicio de sesión no está configurado en esta versión.'**
+  String get authNotConfigured;
+
+  /// No description provided for @authUnknownError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar la operación. Inténtalo de nuevo.'**
+  String get authUnknownError;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get authSignOut;
 }
 
 class _AppLocalizationsDelegate

@@ -198,4 +198,98 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get trackingMixed => 'Mixt';
+
+  @override
+  String get authSignInTitle => 'Entra als teus propòsits';
+
+  @override
+  String get authSignUpTitle => 'Crea el teu compte';
+
+  @override
+  String get authSignInSubtitle =>
+      'Els teus propòsits t\'esperen a qualsevol dispositiu.';
+
+  @override
+  String get authSignUpSubtitle =>
+      'Amb un compte, els teus propòsits et segueixen a tot arreu.';
+
+  @override
+  String get authEmailLabel => 'Correu electrònic';
+
+  @override
+  String get authEmailHint => 'tu@exemple.com';
+
+  @override
+  String get authEmailRequired => 'Escriu el teu correu';
+
+  @override
+  String get authEmailInvalid => 'Escriu un correu vàlid';
+
+  @override
+  String get authPasswordLabel => 'Contrasenya';
+
+  @override
+  String get authPasswordHint => 'Mínim 6 caràcters';
+
+  @override
+  String get authPasswordRequired => 'Escriu la teva contrasenya';
+
+  @override
+  String get authPasswordTooShort =>
+      'La contrasenya necessita almenys 6 caràcters';
+
+  @override
+  String get authSignInAction => 'Iniciar sessió';
+
+  @override
+  String get authSignUpAction => 'Crear compte';
+
+  @override
+  String get authSwitchToSignUp => 'No tens compte? Crea\'n un';
+
+  @override
+  String get authSwitchToSignIn => 'Ja tens compte? Inicia sessió';
+
+  @override
+  String get authShowPassword => 'Mostrar la contrasenya';
+
+  @override
+  String get authHidePassword => 'Amagar la contrasenya';
+
+  @override
+  String get authConfirmEmailSent =>
+      'T\'hem enviat un correu per confirmar el teu compte. Obre\'l i després inicia sessió.';
+
+  @override
+  String get authInvalidCredentials => 'Correu o contrasenya incorrectes.';
+
+  @override
+  String get authEmailNotConfirmed =>
+      'Confirma el teu correu abans d\'iniciar sessió.';
+
+  @override
+  String get authEmailInUse => 'Ja existeix un compte amb aquest correu.';
+
+  @override
+  String get authWeakPassword =>
+      'La contrasenya és massa feble. Fes servir almenys 6 caràcters.';
+
+  @override
+  String get authRateLimited =>
+      'Massa intents. Espera un moment i torna-ho a provar.';
+
+  @override
+  String get authNetworkError =>
+      'No hi ha connexió amb el servidor. Revisa la connexió i torna-ho a provar.';
+
+  @override
+  String get authNotConfigured =>
+      'L\'inici de sessió no està configurat en aquesta versió.';
+
+  @override
+  String get authUnknownError =>
+      'No s\'ha pogut completar l\'operació. Torna-ho a provar.';
+
+  @override
+  String get authSignOut => 'Tancar sessió';
 }
