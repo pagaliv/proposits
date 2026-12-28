@@ -1,64 +1,131 @@
 # Propòsits
 
-App para definir y seguir tus propósitos anuales. Gratis, sin cuenta ni nube:
-todo se guarda en el dispositivo. Disponible en castellano y catalán según el
-idioma del sistema.
+Aplicación Flutter **iPhone-first** para definir y seguir tus propósitos
+anuales. Gratis, sin cuenta, sin nube y sin anuncios: todos los datos viven en
+tu dispositivo. Interfaz en **castellano y catalán** según el idioma del
+sistema, con tema claro y oscuro.
 
-Este repo cubre M0 (esqueleto) y M1 (gestión de propósitos): listar, crear,
-editar y archivar. Los check-ins llegan en M2.
+> «Tu año, a tu ritmo.»
 
-## Requisitos
+## Estado
 
-- Flutter estable (Dart 3) con soporte iOS/Android. En este equipo:
-  `export PATH="$HOME/development/flutter/bin:$PATH"`.
-- Xcode + simulador iOS para ejecutar en iPhone (solo macOS).
+| Módulo | Contenido | Estado |
+| --- | --- | --- |
+| **M0** | Esqueleto: router, i18n es/ca, tema con tokens, Riverpod, drift | ✅ |
+| **M1** | Gestión de propósitos: listar, crear, editar y archivar | ✅ |
+| **M2** | Check-ins y progreso real | Próximo |
 
-## Ejecutar
+El resto de módulos previstos (recordatorios, fotos, export/import local,
+estadísticas) llegarán después de M2.
+
+## Qué hace hoy (M1)
+
+- **Lista de propósitos activos** con color e icono de categoría, fecha límite,
+  meta numérica y un marcador visual de progreso (los check-ins llegan en M2).
+- **Crear y editar** con validación inline: título obligatorio, categoría
+  (salud, dinero, estudios, trabajo, personal), tipo de seguimiento (hábito,
+  meta numérica, hito, mixto), meta numérica opcional, fecha límite opcional y
+  motivación opcional.
+- **Detalle** con motivación, metadatos y espacio reservado para el progreso.
+- **Archivar** con confirmación; los archivados desaparecen de la lista activa.
+- **Persistencia local** en SQLite (drift): los datos sobreviven al reinicio.
+
+## Stack
+
+| Pieza | Para qué |
+| --- | --- |
+| [Flutter](https://flutter.dev) estable / Dart 3 | App multiplataforma con foco en iOS |
+| [Riverpod](https://riverpod.dev) + `riverpod_annotation` / `riverpod_generator` | Estado e inyección de dependencias con codegen |
+| [go_router](https://pub.dev/packages/go_router) | Navegación declarativa y rutas con parámetros (`/goals/:id/edit`) |
+| [drift](https://drift.simonbinder.eu) + `drift_flutter` | SQLite tipado y reactivo, pensado para crecer con check-ins |
+| `flutter_localizations` + `intl` | Textos es/ca desde ARB y formato de fechas y números |
+| `uuid` | Identificadores de propósito |
+| `very_good_analysis` | Análisis estático estricto, sin avisos |
+
+`material_ui` es el paquete que Flutter 3.50+ usa para los widgets Material
+(sustituye a `package:flutter/material.dart`).
+
+## Puesta en marcha
+
+Requisitos: Flutter estable con Dart 3. Para ejecutar en iPhone, macOS con
+Xcode y un simulador iOS.
 
 ```bash
+git clone https://github.com/pagaliv/proposits.git
+cd proposits
 flutter pub get
 flutter gen-l10n
-dart run build_runner build
+dart run build_runner build --delete-conflicting-outputs
 flutter run -d <dispositivo>   # p. ej. un simulador iOS
 ```
 
-Para probar el idioma: en el simulador, Ajustes → General → Idioma y región.
-La app sigue el idioma del sistema (es ↔ ca) en caliente.
+En este equipo Flutter no está en el `PATH`; antepón
+`export PATH="$HOME/development/flutter/bin:$PATH"`.
+
+### Probar idioma y tema
+
+- **Idioma**: en el simulador, Ajustes → General → Idioma y región. La app
+  sigue el idioma del sistema (es ↔ ca) en caliente; si el idioma no es
+  ninguno de los dos, usa castellano.
+- **Tema oscuro**: Ajustes → Desarrollador → Dark Appearance, o `Cmd+Shift+A`
+  en el simulador.
 
 ## Tests y calidad
 
 ```bash
 flutter analyze
 flutter test
-dart format --output=none --set-exit-if-changed .
+dart format --output=none --set-exit-if-changed lib test
 ```
 
-No hay tests de UI en M1: la cobertura está en el dominio (`Goal`, enums) y en
-el repositorio drift (`test/features/goals/`).
+- `flutter analyze` sin avisos y `dart format` limpio.
+- Tests unitarios de dominio (`Goal`, enums) y del repositorio drift
+  (`watchActiveGoals`, `watchGoal`, alta, edición y archivado) en
+  `test/features/goals/`. En M1 no hay tests de UI en el repo.
+- Al cambiar providers, tablas o ARB: `dart run build_runner build` y
+  `flutter gen-l10n`.
 
 ## Estructura
 
 ```
 lib/
-  app/            MaterialApp, router (go_router), tema
-  core/           constantes, extensiones, tema (tokens de diseño)
+  app/              MaterialApp, router (go_router)
+  core/
+    constants/      rutas
+    extensions/     acceso a l10n, tema y colores desde BuildContext
+    theme/          tokens de diseño: colores, espaciados, radios, tipografía
   features/goals/
-    data/         tablas drift, DAO, base de datos, repositorio
-    domain/       Goal, enums, interfaz de repositorio, providers Riverpod
-    presentation/ pantallas y widgets
-  l10n/           ARB (app_es.arb, app_ca.arb) y código generado
+    data/           tablas drift, DAO, base de datos, repositorio
+    domain/         Goal, enums, interfaz de repositorio, providers Riverpod
+    presentation/   pantallas (lista, detalle, formulario) y widgets
+  l10n/             ARB (app_es.arb, app_ca.arb) y código generado
+assets/fonts/       Manrope y Space Grotesk (licencias OFL incluidas)
+test/               tests de dominio y de repositorio
 ```
+
+## Diseño
+
+Identidad propia y cálida, lejos del morado por defecto:
+
+- **Paleta**: crema, papel y arena como base; ámbar («ember»), salvia y oro
+  como acentos. Tema oscuro con tonos noche cálidos.
+- **Tipografía**: Space Grotesk para títulos y Manrope para texto, empaquetadas
+  en `assets/fonts/` con sus licencias OFL.
+- **Tokens** en `lib/core/theme`: `AppColors` (con `ThemeExtension` para
+  colores de categoría), `AppSpacing`, `AppRadii`, `AppTypography`. Sin colores
+  ni tamaños mágicos en las pantallas.
+- **iOS**: respeta safe areas, tipografía y controles nativos; pensado para
+  iPhone sin renunciar a ser multiplataforma.
+
+## Privacidad
+
+Sin login, sin telemetría y sin servidores: todo el estado se guarda en una
+base SQLite local del dispositivo.
 
 ## Convenciones
 
-- Feature-first; dominio en inglés, UI en es/ca vía ARB. Ningún texto visible
-  en el código: todo pasa por `context.l10n`.
-- Tokens de diseño en `lib/core/theme` (`AppColors`, `AppSpacing`, `AppRadii`,
-  `AppTypography`). Nada de colores o tamaños mágicos en pantallas.
-- Riverpod con `riverpod_annotation`; drift para persistencia local.
-- Tras cambiar providers, tablas o ARB: `dart run build_runner build` y
-  `flutter gen-l10n`.
-- Dependencias nuevas: solo con justificación. `material_ui` sustituye a
-  `package:flutter/material.dart` en Flutter 3.50+.
-- Código y comentarios en inglés; el análisis usa `very_good_analysis` sin
-  avisos.
+- **Feature-first**; dominio en inglés, UI en es/ca vía ARB. Ningún texto
+  visible hardcodeado: todo pasa por `context.l10n`.
+- Código y comentarios en inglés; la UI en castellano y catalán.
+- Riverpod con `riverpod_annotation`; drift para persistencia.
+- Dependencias nuevas solo con justificación.
