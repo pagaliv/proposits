@@ -1,9 +1,9 @@
 # Propòsits
 
-Aplicación Flutter **iPhone-first** para definir y seguir tus propósitos
-anuales. Gratis, sin cuenta, sin nube y sin anuncios: todos los datos viven en
-tu dispositivo. Interfaz en **castellano y catalán** según el idioma del
-sistema, con tema claro y oscuro.
+Aplicación Flutter **iPhone-first** (también web/PWA) para definir y seguir
+tus propósitos anuales. Gratis, sin cuenta, sin nube y sin anuncios: todos los
+datos viven en tu dispositivo. Interfaz en **castellano y catalán** según el
+idioma del sistema, con tema claro y oscuro.
 
 > «Tu año, a tu ritmo.»
 
@@ -13,6 +13,7 @@ sistema, con tema claro y oscuro.
 | --- | --- | --- |
 | **M0** | Esqueleto: router, i18n es/ca, tema con tokens, Riverpod, drift | ✅ |
 | **M1** | Gestión de propósitos: listar, crear, editar y archivar | ✅ |
+| **Web** | Versión navegador (PWA) con persistencia local en OPFS | ✅ |
 | **M2** | Check-ins y progreso real | Próximo |
 
 El resto de módulos previstos (recordatorios, fotos, export/import local,
@@ -70,6 +71,36 @@ En este equipo Flutter no está en el `PATH`; antepón
 - **Tema oscuro**: Ajustes → Desarrollador → Dark Appearance, o `Cmd+Shift+A`
   en el simulador.
 
+### Versión web
+
+Mismo código Dart, sin condicionales de plataforma. En el navegador drift usa
+SQLite compilado a WebAssembly (`web/sqlite3.wasm` y `web/drift_worker.js`) y
+guarda los datos en **OPFS**; en escritorio la UI se centra en una columna de
+ancho máximo 560 px.
+
+```bash
+flutter run -d chrome             # desarrollo
+flutter build web --release       # genera build/web
+```
+
+## Despliegue en Render
+
+El repo incluye [`render.yaml`](render.yaml) (Blueprint de Render) y
+[`scripts/render_build.sh`](scripts/render_build.sh):
+
+- **Tipo**: Static Site (`runtime: static`), publica `build/web`.
+- **Build**: el script descarga Flutter `3.50.4` (fijado con la variable
+  `FLUTTER_VERSION`), ejecuta `flutter pub get` y `flutter build web --release`.
+- **Cabeceras COOP/COEP**: `Cross-Origin-Opener-Policy: same-origin` y
+  `Cross-Origin-Embedder-Policy: require-corp`. Son necesarias para que drift
+  pueda usar OPFS (almacenamiento persistente); sin ellas el navegador no
+  aísla el origen.
+- **Rewrite** `/*` → `/index.html` por si en el futuro se usan rutas sin hash.
+- **Despliegue**: en Render, *New → Blueprint*, elige el repo
+  `pagaliv/proposits` y aplica. Cada push a `main` reconstruye y publica.
+  Si el nombre `proposits` ya está ocupado en Render, cambia `name` en
+  `render.yaml` y la URL será `https://<name>.onrender.com`.
+
 ## Tests y calidad
 
 ```bash
@@ -100,6 +131,8 @@ lib/
     presentation/   pantallas (lista, detalle, formulario) y widgets
   l10n/             ARB (app_es.arb, app_ca.arb) y código generado
 assets/fonts/       Manrope y Space Grotesk (licencias OFL incluidas)
+web/                index.html, manifest, iconos PWA y assets de drift
+scripts/            build de Render
 test/               tests de dominio y de repositorio
 ```
 

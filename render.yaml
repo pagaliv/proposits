@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: proposits
+    runtime: static
+    repo: https://github.com/pagaliv/proposits
+    branch: main
+    buildCommand: bash scripts/render_build.sh
+    staticPublishPath: ./build/web
+    autoDeployTrigger: commit
+    envVars:
+      - key: FLUTTER_VERSION
+        value: 3.50.4
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    # Cross-origin isolation lets drift use OPFS for local persistence.
+    headers:
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: require-corp

@@ -19,6 +19,16 @@ class PropositsApp extends ConsumerWidget {
       // Spanish first so unsupported system locales fall back to es, not ca.
       supportedLocales: const [Locale('es'), Locale('ca')],
       debugShowCheckedModeBanner: false,
+      // Keep a phone-like column on wide screens (web/desktop).
+      builder: (context, child) => ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
