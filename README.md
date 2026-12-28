@@ -129,3 +129,7 @@ base SQLite local del dispositivo.
 - Código y comentarios en inglés; la UI en castellano y catalán.
 - Riverpod con `riverpod_annotation`; drift para persistencia.
 - Dependencias nuevas solo con justificación.
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Pablo Galilea.
