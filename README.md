@@ -85,6 +85,8 @@ flutter build web --release       # genera build/web
 
 ## Despliegue en Render
 
+En producción: https://proposits.onrender.com
+
 El repo incluye [`render.yaml`](render.yaml) (Blueprint de Render) y
 [`scripts/render_build.sh`](scripts/render_build.sh):
 
