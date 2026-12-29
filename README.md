@@ -56,10 +56,33 @@ estadísticas) llegarán después de M2.
 `material_ui` es el paquete que Flutter 3.50+ usa para los widgets Material
 (sustituye a `package:flutter/material.dart`).
 
-## Puesta en marcha
+## Instalación
 
-Requisitos: Flutter estable con Dart 3. Para ejecutar en iPhone, macOS con
-Xcode y un simulador iOS.
+### Requisitos
+
+| Herramienta | Versión / notas |
+| --- | --- |
+| [Flutter](https://docs.flutter.dev/get-started/install) | **3.50.4** estable (incluye Dart 3.14) |
+| macOS + Xcode | Solo para ejecutar en iPhone o simulador iOS; Flutter en iOS necesita además CocoaPods (`brew install cocoapods` o `sudo gem install cocoapods`) |
+| Google Chrome | Solo para ejecutar la versión web |
+| Supabase | Solo para la versión web (ver [Configurar Supabase](#configurar-supabase)) |
+
+Comprueba el entorno con `flutter doctor`.
+
+### 1. Instalar Flutter
+
+Descarga el SDK desde [flutter.dev](https://docs.flutter.dev/get-started/install)
+o clónalo, y añade `flutter/bin` al `PATH`:
+
+```bash
+export PATH="$HOME/development/flutter/bin:$PATH"
+flutter --version   # debe mostrar Flutter 3.50.4 y Dart 3.14
+```
+
+En este equipo Flutter no está en el `PATH` por defecto; antepón ese `export`
+en cada terminal nueva.
+
+### 2. Clonar el proyecto y generar código
 
 ```bash
 git clone https://github.com/pagaliv/proposits.git
@@ -67,11 +90,46 @@ cd proposits
 flutter pub get
 flutter gen-l10n
 dart run build_runner build --delete-conflicting-outputs
-flutter run -d <dispositivo>   # p. ej. un simulador iOS
 ```
 
-En este equipo Flutter no está en el `PATH`; antepón
-`export PATH="$HOME/development/flutter/bin:$PATH"`.
+`gen-l10n` regenera los textos es/ca y `build_runner` los providers de Riverpod
+y el código de drift. Repítelos si cambias ARB, providers o tablas.
+
+### 3. Ejecutar en iPhone (simulador)
+
+```bash
+open -a Simulator
+flutter devices          # muestra el id del simulador arrancado
+flutter run -d <id>
+```
+
+La primera vez Flutter instala los pods de iOS; si falla, ejecuta
+`cd ios && pod install && cd ..` y repite `flutter run`. Los datos se guardan
+en una SQLite local del dispositivo; no necesita cuenta ni conexión.
+
+### 4. Ejecutar en web
+
+La versión web usa Supabase como backend, así que primero completa
+[Configurar Supabase](#configurar-supabase). Después:
+
+```bash
+flutter run -d chrome \
+  --dart-define=SUPABASE_URL=<project-url> \
+  --dart-define=SUPABASE_ANON_KEY=<anon-key>
+```
+
+Para generar el build de producción:
+
+```bash
+flutter build web --release \
+  --dart-define=SUPABASE_URL=<project-url> \
+  --dart-define=SUPABASE_ANON_KEY=<anon-key>
+```
+
+Mismo código Dart; el repositorio de propósitos cambia solo en web (`kIsWeb`):
+en lugar de SQLite local usa la cuenta de Supabase. Sin sesión, la app redirige
+a `/login`. En escritorio la UI se centra en una columna de ancho máximo
+560 px.
 
 ### Probar idioma y tema
 
@@ -80,23 +138,6 @@ En este equipo Flutter no está en el `PATH`; antepón
   ninguno de los dos, usa castellano.
 - **Tema oscuro**: Ajustes → Desarrollador → Dark Appearance, o `Cmd+Shift+A`
   en el simulador.
-
-### Versión web
-
-Mismo código Dart; el repositorio de propósitos cambia solo en web
-(`kIsWeb`): en lugar de SQLite local usa la cuenta de Supabase
-(`SUPABASE_URL` y `SUPABASE_ANON_KEY` como `--dart-define`). Sin sesión, la
-app redirige a `/login`. En escritorio la UI se centra en una columna de ancho
-máximo 560 px.
-
-```bash
-flutter run -d chrome \
-  --dart-define=SUPABASE_URL=<project-url> \
-  --dart-define=SUPABASE_ANON_KEY=<anon-key>
-flutter build web --release \
-  --dart-define=SUPABASE_URL=<project-url> \
-  --dart-define=SUPABASE_ANON_KEY=<anon-key>
-```
 
 ## Configurar Supabase
 
