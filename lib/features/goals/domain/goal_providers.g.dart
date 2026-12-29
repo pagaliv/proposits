@@ -130,10 +130,61 @@ final class GoalRepositoryProvider
   }
 }
 
-String _$goalRepositoryHash() => r'497e82279aece42b6098ddf329f47f2e2080f1b1';
+String _$goalRepositoryHash() => r'257ceb86b0da841a53d9220618ab33a5ce153a0a';
+
+@ProviderFor(SelectedYear)
+final selectedYearProvider = SelectedYearProvider._();
+
+final class SelectedYearProvider extends $NotifierProvider<SelectedYear, int> {
+  SelectedYearProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'selectedYearProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$selectedYearHash();
+
+  @$internal
+  @override
+  SelectedYear create() => SelectedYear();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$selectedYearHash() => r'0501c5df84d3ac66c4650c9bb4266e05c7b6a333';
+
+abstract class _$SelectedYear extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(activeGoals)
-final activeGoalsProvider = ActiveGoalsProvider._();
+final activeGoalsProvider = ActiveGoalsFamily._();
 
 final class ActiveGoalsProvider
     extends
@@ -143,19 +194,26 @@ final class ActiveGoalsProvider
           Stream<List<Goal>>
         >
     with $FutureModifier<List<Goal>>, $StreamProvider<List<Goal>> {
-  ActiveGoalsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'activeGoalsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+  ActiveGoalsProvider._({
+    required ActiveGoalsFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'activeGoalsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$activeGoalsHash();
+
+  @override
+  String toString() {
+    return r'activeGoalsProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
@@ -164,11 +222,40 @@ final class ActiveGoalsProvider
 
   @override
   Stream<List<Goal>> create(Ref ref) {
-    return activeGoals(ref);
+    final argument = this.argument as int;
+    return activeGoals(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ActiveGoalsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
   }
 }
 
-String _$activeGoalsHash() => r'704ba91324d7129ae66fb643134b11bc0011e2c8';
+String _$activeGoalsHash() => r'95e6a0a5a56300fbc2dc9b080bb1241fa50b2814';
+
+final class ActiveGoalsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Goal>>, int> {
+  ActiveGoalsFamily._()
+    : super(
+        retry: null,
+        name: r'activeGoalsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ActiveGoalsProvider call(int year) =>
+      ActiveGoalsProvider._(argument: year, from: this);
+
+  @override
+  String toString() => r'activeGoalsProvider';
+}
 
 @ProviderFor(goal)
 final goalProvider = GoalFamily._();

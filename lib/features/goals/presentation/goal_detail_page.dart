@@ -149,6 +149,12 @@ class _GoalDetailView extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.lg),
           _DetailRow(
+            icon: Icons.calendar_month_outlined,
+            label: l10n.detailYearLabel,
+            value: '${goal.year}',
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _DetailRow(
             icon: Icons.event_outlined,
             label: l10n.detailDeadlineLabel,
             value: deadline == null

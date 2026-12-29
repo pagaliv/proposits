@@ -1,7 +1,7 @@
 import 'package:proposits/features/goals/domain/goal.dart';
 
 abstract interface class GoalRepository {
-  Stream<List<Goal>> watchActiveGoals();
+  Stream<List<Goal>> watchActiveGoals(int year);
 
   Stream<Goal?> watchGoal(String id);
 

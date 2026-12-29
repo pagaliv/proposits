@@ -275,6 +275,24 @@ abstract class AppLocalizations {
   /// **'Tipo de seguimiento'**
   String get fieldTrackingLabel;
 
+  /// No description provided for @fieldYearLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get fieldYearLabel;
+
+  /// No description provided for @yearPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'Año anterior'**
+  String get yearPrevious;
+
+  /// No description provided for @yearNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Año siguiente'**
+  String get yearNext;
+
   /// No description provided for @fieldTargetLabel.
   ///
   /// In es, this message translates to:
@@ -358,6 +376,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Seguimiento'**
   String get detailTrackingLabel;
+
+  /// No description provided for @detailYearLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get detailYearLabel;
 
   /// No description provided for @detailDeadlineLabel.
   ///

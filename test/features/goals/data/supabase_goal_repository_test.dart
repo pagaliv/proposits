@@ -22,6 +22,7 @@ void main() {
     'title': title,
     'category': 'health',
     'tracking_type': 'numericTarget',
+    'year': 2027,
     'motivation': 'Porque quiero terminar la carrera',
     'deadline': '2026-06-30',
     'target_value': 21.1,
@@ -41,6 +42,7 @@ void main() {
       title: 'Correr una media maratón',
       category: GoalCategory.health,
       trackingType: GoalTrackingType.numericTarget,
+      year: 2027,
       motivation: 'Porque quiero terminar la carrera',
       deadline: DateTime(2026, 6, 30),
       targetValue: 21.1,
@@ -73,6 +75,7 @@ void main() {
     expect(body['title'], 'Correr una media maratón');
     expect(body['category'], 'health');
     expect(body['tracking_type'], 'numericTarget');
+    expect(body['year'], 2027);
     expect(body['deadline'], '2026-06-30');
     expect(body['target_value'], 21.1);
     expect(body.containsKey('user_id'), isFalse);
@@ -179,6 +182,7 @@ void main() {
           }
           if (request.method == 'GET') {
             expect(request.url.queryParameters['archived'], 'eq.false');
+            expect(request.url.queryParameters['year'], 'eq.2027');
             expect(request.url.queryParameters['order'], 'created_at.desc');
             return http.Response(
               jsonEncode(
@@ -198,7 +202,7 @@ void main() {
       );
 
       final expectation = expectLater(
-        repository.watchActiveGoals(),
+        repository.watchActiveGoals(2027),
         emitsInOrder([isEmpty, hasLength(1)]),
       );
 

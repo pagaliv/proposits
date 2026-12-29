@@ -48,6 +48,16 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _motivationMeta = const VerificationMeta(
     'motivation',
   );
@@ -124,6 +134,7 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     title,
     category,
     trackingType,
+    year,
     motivation,
     deadline,
     targetValue,
@@ -174,6 +185,12 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
       );
     } else if (isInserting) {
       context.missing(_trackingTypeMeta);
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
     }
     if (data.containsKey('motivation')) {
       context.handle(
@@ -243,6 +260,10 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
         DriftSqlType.string,
         data['${effectivePrefix}tracking_type'],
       )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      )!,
       motivation: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}motivation'],
@@ -281,6 +302,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
   final String title;
   final String category;
   final String trackingType;
+  final int year;
   final String? motivation;
   final DateTime? deadline;
   final double? targetValue;
@@ -292,6 +314,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     required this.title,
     required this.category,
     required this.trackingType,
+    required this.year,
     this.motivation,
     this.deadline,
     this.targetValue,
@@ -306,6 +329,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     map['title'] = Variable<String>(title);
     map['category'] = Variable<String>(category);
     map['tracking_type'] = Variable<String>(trackingType);
+    map['year'] = Variable<int>(year);
     if (!nullToAbsent || motivation != null) {
       map['motivation'] = Variable<String>(motivation);
     }
@@ -327,6 +351,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       title: Value(title),
       category: Value(category),
       trackingType: Value(trackingType),
+      year: Value(year),
       motivation: motivation == null && nullToAbsent
           ? const Value.absent()
           : Value(motivation),
@@ -352,6 +377,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       title: serializer.fromJson<String>(json['title']),
       category: serializer.fromJson<String>(json['category']),
       trackingType: serializer.fromJson<String>(json['trackingType']),
+      year: serializer.fromJson<int>(json['year']),
       motivation: serializer.fromJson<String?>(json['motivation']),
       deadline: serializer.fromJson<DateTime?>(json['deadline']),
       targetValue: serializer.fromJson<double?>(json['targetValue']),
@@ -368,6 +394,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       'title': serializer.toJson<String>(title),
       'category': serializer.toJson<String>(category),
       'trackingType': serializer.toJson<String>(trackingType),
+      'year': serializer.toJson<int>(year),
       'motivation': serializer.toJson<String?>(motivation),
       'deadline': serializer.toJson<DateTime?>(deadline),
       'targetValue': serializer.toJson<double?>(targetValue),
@@ -382,6 +409,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     String? title,
     String? category,
     String? trackingType,
+    int? year,
     Value<String?> motivation = const Value.absent(),
     Value<DateTime?> deadline = const Value.absent(),
     Value<double?> targetValue = const Value.absent(),
@@ -393,6 +421,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     title: title ?? this.title,
     category: category ?? this.category,
     trackingType: trackingType ?? this.trackingType,
+    year: year ?? this.year,
     motivation: motivation.present ? motivation.value : this.motivation,
     deadline: deadline.present ? deadline.value : this.deadline,
     targetValue: targetValue.present ? targetValue.value : this.targetValue,
@@ -408,6 +437,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       trackingType: data.trackingType.present
           ? data.trackingType.value
           : this.trackingType,
+      year: data.year.present ? data.year.value : this.year,
       motivation: data.motivation.present
           ? data.motivation.value
           : this.motivation,
@@ -428,6 +458,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
           ..write('title: $title, ')
           ..write('category: $category, ')
           ..write('trackingType: $trackingType, ')
+          ..write('year: $year, ')
           ..write('motivation: $motivation, ')
           ..write('deadline: $deadline, ')
           ..write('targetValue: $targetValue, ')
@@ -444,6 +475,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     title,
     category,
     trackingType,
+    year,
     motivation,
     deadline,
     targetValue,
@@ -459,6 +491,7 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
           other.title == this.title &&
           other.category == this.category &&
           other.trackingType == this.trackingType &&
+          other.year == this.year &&
           other.motivation == this.motivation &&
           other.deadline == this.deadline &&
           other.targetValue == this.targetValue &&
@@ -472,6 +505,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
   final Value<String> title;
   final Value<String> category;
   final Value<String> trackingType;
+  final Value<int> year;
   final Value<String?> motivation;
   final Value<DateTime?> deadline;
   final Value<double?> targetValue;
@@ -484,6 +518,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     this.title = const Value.absent(),
     this.category = const Value.absent(),
     this.trackingType = const Value.absent(),
+    this.year = const Value.absent(),
     this.motivation = const Value.absent(),
     this.deadline = const Value.absent(),
     this.targetValue = const Value.absent(),
@@ -497,6 +532,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     required String title,
     required String category,
     required String trackingType,
+    this.year = const Value.absent(),
     this.motivation = const Value.absent(),
     this.deadline = const Value.absent(),
     this.targetValue = const Value.absent(),
@@ -515,6 +551,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     Expression<String>? title,
     Expression<String>? category,
     Expression<String>? trackingType,
+    Expression<int>? year,
     Expression<String>? motivation,
     Expression<DateTime>? deadline,
     Expression<double>? targetValue,
@@ -528,6 +565,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
       if (title != null) 'title': title,
       if (category != null) 'category': category,
       if (trackingType != null) 'tracking_type': trackingType,
+      if (year != null) 'year': year,
       if (motivation != null) 'motivation': motivation,
       if (deadline != null) 'deadline': deadline,
       if (targetValue != null) 'target_value': targetValue,
@@ -543,6 +581,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     Value<String>? title,
     Value<String>? category,
     Value<String>? trackingType,
+    Value<int>? year,
     Value<String?>? motivation,
     Value<DateTime?>? deadline,
     Value<double?>? targetValue,
@@ -556,6 +595,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
       title: title ?? this.title,
       category: category ?? this.category,
       trackingType: trackingType ?? this.trackingType,
+      year: year ?? this.year,
       motivation: motivation ?? this.motivation,
       deadline: deadline ?? this.deadline,
       targetValue: targetValue ?? this.targetValue,
@@ -580,6 +620,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     }
     if (trackingType.present) {
       map['tracking_type'] = Variable<String>(trackingType.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
     }
     if (motivation.present) {
       map['motivation'] = Variable<String>(motivation.value);
@@ -612,6 +655,7 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
           ..write('title: $title, ')
           ..write('category: $category, ')
           ..write('trackingType: $trackingType, ')
+          ..write('year: $year, ')
           ..write('motivation: $motivation, ')
           ..write('deadline: $deadline, ')
           ..write('targetValue: $targetValue, ')
@@ -640,6 +684,7 @@ typedef $$GoalsTableCreateCompanionBuilder = GoalsCompanion Function({
   required String title,
   required String category,
   required String trackingType,
+  Value<int> year,
   Value<String?> motivation,
   Value<DateTime?> deadline,
   Value<double?> targetValue,
@@ -653,6 +698,7 @@ typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
   Value<String> title,
   Value<String> category,
   Value<String> trackingType,
+  Value<int> year,
   Value<String?> motivation,
   Value<DateTime?> deadline,
   Value<double?> targetValue,
@@ -687,6 +733,11 @@ class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
 
   ColumnFilters<String> get trackingType => $composableBuilder(
     column: $table.trackingType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -750,6 +801,11 @@ class $$GoalsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get motivation => $composableBuilder(
     column: $table.motivation,
     builder: (column) => ColumnOrderings(column),
@@ -803,6 +859,9 @@ class $$GoalsTableAnnotationComposer
     column: $table.trackingType,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
 
   GeneratedColumn<String> get motivation => $composableBuilder(
     column: $table.motivation,
@@ -859,6 +918,7 @@ class $$GoalsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<String> trackingType = const Value.absent(),
+                Value<int> year = const Value.absent(),
                 Value<String?> motivation = const Value.absent(),
                 Value<DateTime?> deadline = const Value.absent(),
                 Value<double?> targetValue = const Value.absent(),
@@ -871,6 +931,7 @@ class $$GoalsTableTableManager
                 title: title,
                 category: category,
                 trackingType: trackingType,
+                year: year,
                 motivation: motivation,
                 deadline: deadline,
                 targetValue: targetValue,
@@ -885,6 +946,7 @@ class $$GoalsTableTableManager
                 required String title,
                 required String category,
                 required String trackingType,
+                Value<int> year = const Value.absent(),
                 Value<String?> motivation = const Value.absent(),
                 Value<DateTime?> deadline = const Value.absent(),
                 Value<double?> targetValue = const Value.absent(),
@@ -897,6 +959,7 @@ class $$GoalsTableTableManager
                 title: title,
                 category: category,
                 trackingType: trackingType,
+                year: year,
                 motivation: motivation,
                 deadline: deadline,
                 targetValue: targetValue,

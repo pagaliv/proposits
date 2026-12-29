@@ -14,9 +14,10 @@ import 'package:proposits/features/goals/presentation/widgets/goal_presentation.
 import 'package:uuid/uuid.dart';
 
 class GoalFormPage extends ConsumerStatefulWidget {
-  const new({this.goalId, super.key});
+  const new({this.goalId, this.initialYear, super.key});
 
   final String? goalId;
+  final int? initialYear;
 
   @override
   ConsumerState<GoalFormPage> createState() => _GoalFormPageState();
@@ -30,6 +31,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
 
   GoalCategory _category = GoalCategory.health;
   GoalTrackingType _trackingType = GoalTrackingType.habit;
+  int _year = DateTime.now().year;
   DateTime? _deadline;
   Goal? _existing;
   bool _loading = false;
@@ -41,6 +43,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
   @override
   void initState() {
     super.initState();
+    _year = widget.initialYear ?? _year;
     if (_isEditing) {
       _loading = true;
       unawaited(_loadGoal());
@@ -73,6 +76,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
           : GoalFormat.number(context, targetValue);
       _category = goal.category;
       _trackingType = goal.trackingType;
+      _year = goal.year;
       _deadline = goal.deadline;
     });
   }
@@ -108,6 +112,7 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
       title: _titleController.text.trim(),
       category: _category,
       trackingType: _trackingType,
+      year: _year,
       motivation: motivation.isEmpty ? null : motivation,
       deadline: _deadline,
       targetValue: _trackingType == GoalTrackingType.numericTarget
@@ -237,6 +242,11 @@ class _GoalFormPageState extends ConsumerState<GoalFormPage> {
                         },
                       ),
                     ],
+                    const SizedBox(height: AppSpacing.lg),
+                    _YearField(
+                      year: _year,
+                      onChanged: (year) => setState(() => _year = year),
+                    ),
                     const SizedBox(height: AppSpacing.lg),
                     _DeadlineField(
                       deadline: _deadline,
@@ -372,6 +382,49 @@ class _TrackingChip extends StatelessWidget {
         fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
       ),
       onSelected: (_) => onSelected(),
+    );
+  }
+}
+
+class _YearField extends StatelessWidget {
+  const new({required this.year, required this.onChanged});
+
+  static const _minYear = 2000;
+  static const _maxYear = 2100;
+
+  final int year;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _FieldLabel(l10n.fieldYearLabel),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            IconButton.outlined(
+              onPressed: year > _minYear ? () => onChanged(year - 1) : null,
+              icon: const Icon(Icons.chevron_left_rounded),
+              tooltip: l10n.yearPrevious,
+            ),
+            Expanded(
+              child: Text(
+                '$year',
+                textAlign: TextAlign.center,
+                style: context.textTheme.titleLarge,
+              ),
+            ),
+            IconButton.outlined(
+              onPressed: year < _maxYear ? () => onChanged(year + 1) : null,
+              icon: const Icon(Icons.chevron_right_rounded),
+              tooltip: l10n.yearNext,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

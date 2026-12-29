@@ -8,9 +8,9 @@ part 'goal_dao.g.dart';
 class GoalDao extends DatabaseAccessor<AppDatabase> with _$GoalDaoMixin {
   new(super.attachedDatabase);
 
-  Stream<List<GoalRow>> watchActive() =>
+  Stream<List<GoalRow>> watchActive(int year) =>
       (select(goals)
-            ..where((row) => row.archived.equals(false))
+            ..where((row) => row.archived.equals(false) & row.year.equals(year))
             ..orderBy([(row) => OrderingTerm.desc(row.createdAt)]))
           .watch();
 

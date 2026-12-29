@@ -36,7 +36,8 @@ class SupabaseGoalRepository implements GoalRepository {
   final _changes = StreamController<void>.broadcast();
 
   @override
-  Stream<List<Goal>> watchActiveGoals() => _watch(_fetchActive);
+  Stream<List<Goal>> watchActiveGoals(int year) =>
+      _watch(() => _fetchActive(year));
 
   @override
   Stream<Goal?> watchGoal(String id) => _watch(() => _fetchGoal(id));
@@ -86,12 +87,13 @@ class SupabaseGoalRepository implements GoalRepository {
     _notify();
   }
 
-  Future<List<Goal>> _fetchActive() async {
+  Future<List<Goal>> _fetchActive(int year) async {
     final response = await _request(
       (token) => _client.get(
         _endpoint({
           'select': '*',
           'archived': 'eq.false',
+          'year': 'eq.$year',
           'order': 'created_at.desc',
         }),
         headers: _headers(token),
@@ -191,18 +193,21 @@ class SupabaseGoalRepository implements GoalRepository {
     );
     final deadline = json['deadline'];
     final targetValue = json['target_value'];
+    final createdAt = DateTime.parse(json['created_at']! as String).toLocal();
+    final year = json['year'];
     return Goal(
       id: json['id']! as String,
       title: json['title']! as String,
       category: GoalCategory.fromStorage(json['category']! as String),
       trackingType: trackingType,
+      year: year is num ? year.toInt() : createdAt.year,
       motivation: json['motivation'] as String?,
       deadline: deadline is String ? DateTime.parse(deadline) : null,
       targetValue:
           trackingType == GoalTrackingType.numericTarget && targetValue is num
           ? targetValue
           : null,
-      createdAt: DateTime.parse(json['created_at']! as String).toLocal(),
+      createdAt: createdAt,
       updatedAt: DateTime.parse(json['updated_at']! as String).toLocal(),
       archived: json['archived'] == true,
     );
@@ -213,6 +218,7 @@ class SupabaseGoalRepository implements GoalRepository {
     'title': goal.title,
     'category': goal.category.name,
     'tracking_type': goal.trackingType.name,
+    'year': goal.year,
     'motivation': goal.motivation,
     'deadline': goal.deadline == null ? null : _formatDate(goal.deadline!),
     'target_value': goal.hasTarget ? goal.targetValue?.toDouble() : null,

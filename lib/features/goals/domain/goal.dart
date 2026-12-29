@@ -9,6 +9,7 @@ class Goal {
     required this.title,
     required this.category,
     required this.trackingType,
+    required this.year,
     required this.createdAt,
     required this.updatedAt,
     this.motivation,
@@ -22,6 +23,7 @@ class Goal {
   final String title;
   final GoalCategory category;
   final GoalTrackingType trackingType;
+  final int year;
   final String? motivation;
   final DateTime? deadline;
   final num? targetValue;
@@ -41,6 +43,7 @@ class Goal {
           other.title == title &&
           other.category == category &&
           other.trackingType == trackingType &&
+          other.year == year &&
           other.motivation == motivation &&
           other.deadline == deadline &&
           other.targetValue == targetValue &&
@@ -55,6 +58,7 @@ class Goal {
     title,
     category,
     trackingType,
+    year,
     motivation,
     deadline,
     targetValue,

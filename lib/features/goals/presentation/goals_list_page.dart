@@ -19,7 +19,8 @@ class GoalsListPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final goalsAsync = ref.watch(activeGoalsProvider);
+    final year = ref.watch(selectedYearProvider);
+    final goalsAsync = ref.watch(activeGoalsProvider(year));
 
     return Scaffold(
       body: SafeArea(
@@ -35,7 +36,9 @@ class GoalsListPage extends ConsumerWidget {
               ),
               sliver: SliverToBoxAdapter(
                 child: _HomeHeader(
-                  year: DateTime.now().year.toString(),
+                  year: year,
+                  onYearChanged: (year) =>
+                      ref.read(selectedYearProvider.notifier).year = year,
                   onSignOut: kIsWeb
                       ? () => unawaited(
                           ref.read(authControllerProvider.notifier).signOut(),
@@ -52,7 +55,7 @@ class GoalsListPage extends ConsumerWidget {
               error: (error, stackTrace) => SliverFillRemaining(
                 hasScrollBody: false,
                 child: _GoalsLoadError(
-                  onRetry: () => ref.invalidate(activeGoalsProvider),
+                  onRetry: () => ref.invalidate(activeGoalsProvider(year)),
                 ),
               ),
               data: (goals) {
@@ -92,7 +95,7 @@ class GoalsListPage extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.newGoal),
+        onPressed: () => context.push('${AppRoutes.newGoal}?year=$year'),
         icon: const Icon(Icons.add_rounded),
         label: Text(l10n.newGoal),
       ),
@@ -101,9 +104,13 @@ class GoalsListPage extends ConsumerWidget {
 }
 
 class _HomeHeader extends StatelessWidget {
-  const new({required this.year, this.onSignOut});
+  const new({required this.year, required this.onYearChanged, this.onSignOut});
 
-  final String year;
+  static const _minYear = 2000;
+  static const _maxYear = 2100;
+
+  final int year;
+  final ValueChanged<int> onYearChanged;
   final VoidCallback? onSignOut;
 
   @override
@@ -132,20 +139,36 @@ class _HomeHeader extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.md),
         Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 6,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(
             color: colors.primarySoft,
             borderRadius: BorderRadius.circular(AppRadii.pill),
           ),
-          child: Text(
-            l10n.homeYearBadge(year),
-            style: textTheme.labelMedium?.copyWith(
-              color: colors.primaryInk,
-              fontWeight: FontWeight.w700,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _YearArrow(
+                icon: Icons.chevron_left_rounded,
+                tooltip: l10n.yearPrevious,
+                onPressed: year > _minYear
+                    ? () => onYearChanged(year - 1)
+                    : null,
+              ),
+              Text(
+                l10n.homeYearBadge(year.toString()),
+                style: textTheme.labelMedium?.copyWith(
+                  color: colors.primaryInk,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              _YearArrow(
+                icon: Icons.chevron_right_rounded,
+                tooltip: l10n.yearNext,
+                onPressed: year < _maxYear
+                    ? () => onYearChanged(year + 1)
+                    : null,
+              ),
+            ],
           ),
         ),
         if (onSignOut != null) ...[
@@ -157,6 +180,33 @@ class _HomeHeader extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _YearArrow extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return IconButton(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18),
+      tooltip: tooltip,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+      visualDensity: VisualDensity.compact,
+      color: colors.primaryInk,
+      disabledColor: colors.textSecondary.withValues(alpha: 0.4),
     );
   }
 }

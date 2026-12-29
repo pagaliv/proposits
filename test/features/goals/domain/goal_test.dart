@@ -6,6 +6,7 @@ import 'package:proposits/features/goals/domain/goal_tracking_type.dart';
 void main() {
   Goal buildGoal({
     GoalTrackingType trackingType = GoalTrackingType.habit,
+    int year = 2026,
     num? targetValue,
     String? title,
   }) {
@@ -15,6 +16,7 @@ void main() {
       title: title ?? 'Aprender piano',
       category: GoalCategory.personal,
       trackingType: trackingType,
+      year: year,
       targetValue: targetValue,
       createdAt: createdAt,
       updatedAt: createdAt,
@@ -57,6 +59,7 @@ void main() {
         isFalse,
       );
       expect(base == buildGoal(targetValue: 5), isFalse);
+      expect(base == buildGoal(year: 2027), isFalse);
     });
   });
 

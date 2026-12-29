@@ -106,6 +106,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldTrackingLabel => 'Tipo de seguimiento';
 
   @override
+  String get fieldYearLabel => 'Año';
+
+  @override
+  String get yearPrevious => 'Año anterior';
+
+  @override
+  String get yearNext => 'Año siguiente';
+
+  @override
   String get fieldTargetLabel => 'Meta numérica';
 
   @override
@@ -147,6 +156,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get detailTrackingLabel => 'Seguimiento';
+
+  @override
+  String get detailYearLabel => 'Año';
 
   @override
   String get detailDeadlineLabel => 'Fecha límite';

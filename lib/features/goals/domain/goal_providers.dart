@@ -39,9 +39,18 @@ GoalRepository goalRepository(Ref ref) {
   return DriftGoalRepository(ref.watch(goalDaoProvider));
 }
 
+@Riverpod(keepAlive: true)
+class SelectedYear extends _$SelectedYear {
+  @override
+  int build() => DateTime.now().year;
+
+  int get year => state;
+  set year(int value) => state = value;
+}
+
 @riverpod
-Stream<List<Goal>> activeGoals(Ref ref) =>
-    ref.watch(goalRepositoryProvider).watchActiveGoals();
+Stream<List<Goal>> activeGoals(Ref ref, int year) =>
+    ref.watch(goalRepositoryProvider).watchActiveGoals(year);
 
 @riverpod
 Stream<Goal?> goal(Ref ref, String id) =>

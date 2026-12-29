@@ -10,6 +10,7 @@ create table if not exists public.goals (
     check (category in ('health', 'money', 'studies', 'work', 'personal')),
   tracking_type text not null
     check (tracking_type in ('habit', 'numericTarget', 'milestone', 'mixed')),
+  year integer not null default (extract(year from now())::integer),
   motivation text,
   deadline date,
   target_value double precision,
@@ -18,8 +19,15 @@ create table if not exists public.goals (
   archived boolean not null default false
 );
 
+-- Adds the column to projects created before goals were grouped by year.
+alter table public.goals
+  add column if not exists year integer not null
+  default (extract(year from now())::integer);
+
 create index if not exists goals_user_active_idx
   on public.goals (user_id, archived, created_at desc);
+create index if not exists goals_user_year_idx
+  on public.goals (user_id, year, archived, created_at desc);
 
 alter table public.goals enable row level security;
 

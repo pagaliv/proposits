@@ -12,8 +12,8 @@ class DriftGoalRepository implements GoalRepository {
   final GoalDao _dao;
 
   @override
-  Stream<List<Goal>> watchActiveGoals() =>
-      _dao.watchActive().map((rows) => rows.map(_toDomain).toList());
+  Stream<List<Goal>> watchActiveGoals(int year) =>
+      _dao.watchActive(year).map((rows) => rows.map(_toDomain).toList());
 
   @override
   Stream<Goal?> watchGoal(String id) =>
@@ -44,6 +44,7 @@ class DriftGoalRepository implements GoalRepository {
     title: row.title,
     category: GoalCategory.fromStorage(row.category),
     trackingType: GoalTrackingType.fromStorage(row.trackingType),
+    year: row.year,
     motivation: row.motivation,
     deadline: row.deadline,
     targetValue: row.targetValue,
@@ -57,6 +58,7 @@ class DriftGoalRepository implements GoalRepository {
     title: Value(goal.title),
     category: Value(goal.category.name),
     trackingType: Value(goal.trackingType.name),
+    year: Value(goal.year),
     motivation: Value(goal.motivation),
     deadline: Value(goal.deadline),
     targetValue: Value(goal.hasTarget ? goal.targetValue?.toDouble() : null),

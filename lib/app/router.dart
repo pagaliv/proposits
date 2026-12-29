@@ -42,7 +42,9 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.newGoal,
-        builder: (context, state) => const GoalFormPage(),
+        builder: (context, state) => GoalFormPage(
+          initialYear: int.tryParse(state.uri.queryParameters['year'] ?? ''),
+        ),
       ),
       GoRoute(
         path: AppRoutes.goalDetailPattern,

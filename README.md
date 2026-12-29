@@ -24,6 +24,9 @@ estadísticas) llegarán después de M2.
 
 - **Lista de propósitos activos** con color e icono de categoría, fecha límite,
   meta numérica y un marcador visual de progreso (los check-ins llegan en M2).
+- **Propósitos por año**: cada propósito pertenece a un año (el actual o el que
+  elijas, p. ej. el que viene) y la cabecera de la lista permite recorrer los
+  años para consultar el historial de cada uno.
 - **Crear y editar** con validación inline: título obligatorio, categoría
   (salud, dinero, estudios, trabajo, personal), tipo de seguimiento (hábito,
   meta numérica, hito, mixto), meta numérica opcional, fecha límite opcional y
@@ -99,7 +102,8 @@ flutter build web --release \
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
 2. En *SQL Editor*, pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql)
-   (tabla `goals`, RLS por usuario y permisos).
+   (tabla `goals`, RLS por usuario y permisos). El script es idempotente:
+   vuelve a ejecutarlo tras actualizar si ya tenías la tabla creada.
 3. En *Authentication → Providers → Email*, deja activado Email. Si desactivas
    *Confirm email*, el registro entra directamente; si lo dejas activado, la
    app pide confirmar el correo antes de iniciar sesión.
@@ -136,9 +140,10 @@ dart format --output=none --set-exit-if-changed lib test
 
 - `flutter analyze` sin avisos y `dart format` limpio.
 - Tests unitarios de dominio (`Goal`, enums), del repositorio drift
-  (`watchActiveGoals`, `watchGoal`, alta, edición y archivado), del
-  repositorio Supabase (mapeo, auth headers, reintento con refresh) y de la
-  API de autenticación. En M1 no hay tests de UI en el repo.
+  (`watchActiveGoals` por año, `watchGoal`, alta, edición, archivado y
+  migración de esquema), del repositorio Supabase (mapeo, filtro por año, auth
+  headers, reintento con refresh) y de la API de autenticación. En M1 no hay
+  tests de UI en el repo.
 - Al cambiar providers, tablas o ARB: `dart run build_runner build` y
   `flutter gen-l10n`.
 
