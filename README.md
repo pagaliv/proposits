@@ -95,7 +95,9 @@ dart run build_runner build --delete-conflicting-outputs
 `gen-l10n` regenera los textos es/ca y `build_runner` los providers de Riverpod
 y el código de drift. Repítelos si cambias ARB, providers o tablas.
 
-### 3. Ejecutar en iPhone (simulador)
+### 3. Ejecutar en iPhone
+
+#### Simulador
 
 ```bash
 open -a Simulator
@@ -107,7 +109,40 @@ La primera vez Flutter instala los pods de iOS; si falla, ejecuta
 `cd ios && pod install && cd ..` y repite `flutter run`. Los datos se guardan
 en una SQLite local del dispositivo; no necesita cuenta ni conexión.
 
-### 4. Ejecutar en web
+#### Instalar en un iPhone físico
+
+Requisitos: macOS con Xcode, cable USB y un iPhone con iOS 15 o superior.
+
+1. Conecta el iPhone al Mac, pulsa **Confiar** en el iPhone y activa el
+   **Modo desarrollador**: *Ajustes → Privacidad y seguridad → Modo
+   desarrollador* (la opción aparece al conectar por primera vez; reinicia el
+   iPhone si lo pide).
+2. Abre el proyecto iOS en Xcode:
+
+   ```bash
+   open ios/Runner.xcworkspace
+   ```
+
+3. En Xcode, selecciona **Runner** en el navegador izquierdo → pestaña
+   **Signing & Capabilities** → elige tu Apple ID en **Team** (*Add Account…*
+   si aún no está). Con un Apple ID gratuito, si Xcode avisa de que el
+   identificador no es válido, cambia **Bundle Identifier** por uno único,
+   p. ej. `com.tunombre.proposits`.
+4. Compila e instala en el iPhone desde el Mac:
+
+   ```bash
+   flutter devices            # muestra el id del iPhone conectado
+   flutter run -d <id-del-iphone>
+   ```
+
+5. Primera ejecución en el iPhone: *Ajustes → General → VPN y gestión de
+   dispositivos → Apple Development → Confiar*. La app aparece en la pantalla
+   de inicio como **Propòsits**.
+6. Con un Apple ID gratuito, la app instalada caduca a los **7 días**: vuelve
+   a ejecutar `flutter run -d <id>` para reinstalarla. Con una cuenta de
+   desarrollador de Apple de pago dura mucho más.
+
+### 5. Ejecutar en web
 
 La versión web usa Supabase como backend, así que primero completa
 [Configurar Supabase](#configurar-supabase). Después:
