@@ -183,7 +183,11 @@ a `/login`. En escritorio la UI se centra en una columna de ancho máximo
 3. En *Authentication → Providers → Email*, deja activado Email. Si desactivas
    *Confirm email*, el registro entra directamente; si lo dejas activado, la
    app pide confirmar el correo antes de iniciar sesión.
-4. Copia `Project URL` y la clave `anon public` (*Project Settings → API*) y
+4. En *Authentication → URL Configuration*, pon en **Site URL**
+   `https://proposits.onrender.com` y añade `https://proposits.onrender.com/**`
+   (y `http://localhost:*` si pruebas en local) a **Redirect URLs**. Sin esto,
+   los enlaces de confirmación del correo redirigen a `http://localhost:3000`.
+5. Copia `Project URL` y la clave `anon public` (*Project Settings → API*) y
    pásalos a Render como `SUPABASE_URL` y `SUPABASE_ANON_KEY`.
 
 ## Despliegue en Render
